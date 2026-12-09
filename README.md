@@ -3,7 +3,7 @@
 [Use Measure Bench](https://coolcode.ca/measurebench/) for transfer-time estimates, storage quantities, energy use and compatible unit conversions. The normal calculator runs entirely in the browser and works without any API key.
 
 <!-- coolcode:guide -->
-Try `100 GB at 100 Mbps`: the ideal transfer takes 2 hours, 13 minutes and 20 seconds. Lower the useful-throughput percentage to model overhead. GB and GiB differ; B means bytes and b means bits. Energy estimates include only the energy charge, not fixed fees or taxes.
+Race a download against a deadline. Choose one of twelve editable questions and keep a Wolfram answer beside your next result. Try `100 GB at 100 Mbps`: the ideal transfer takes 2 hours, 13 minutes and 20 seconds. Lower the useful-throughput percentage to model overhead. GB and GiB differ; B means bytes and b means bits. Energy estimates include only the energy charge, not fixed fees or taxes.
 <!-- /coolcode:guide -->
 
 ## What it understands

@@ -1,14 +1,18 @@
 {
   "id": "measurebench",
   "title": "Measure Bench",
-  "description": "Calculate transfer times, storage, energy use and everyday unit conversions locally.",
+  "description": "Race a download against a deadline, convert units locally or compare answers to editable Wolfram Alpha questions.",
   "category": "projects",
   "tags": [
     "calculator",
     "units",
     "storage",
     "transfer",
-    "energy"
+    "energy",
+    "Wolfram Alpha",
+    "download deadline",
+    "Wi-Fi wavelength",
+    "dial-up"
   ],
   "icon": "percent",
   "url": "/measurebench/",
