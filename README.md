@@ -48,3 +48,7 @@ This calculator provides practical estimates. It does not model changing network
 ## Ready-to-use example
 
 [How Long Will a 10 GB Upload Take at 20 Mbps?](https://coolcode.ca/measurebench/upload-time.html) opens this scenario in the same tool. A 10 GB file contains 80 billion bits in decimal units. At 20 Mbps it takes about 1 hour, 6 minutes and 40 seconds before overhead. Change the file size, upload speed or useful throughput percentage to estimate your transfer.
+
+## Try a deadline or compare two Wolfram answers
+
+The transfer race runs locally. It compares decimal file sizes, useful throughput and a deadline from dial-up to fibre. Preparing a check only fills the editable Wolfram question. The 12 starting questions in web/config.json cover space, engineering, maths and everyday measurements. Change a number and choose Ask Wolfram to send it. Keep one answer in page memory for comparison. The existing server-side Wolfram credential, shared quotas and seven-day cache apply. Never enter private information.

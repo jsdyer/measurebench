@@ -15,3 +15,13 @@ test('query length is bounded',()=>assert.throws(()=>calculate('a'.repeat(301)))
 test('milliwatt and megawatt symbols keep their SI case',()=>{assert.equal(convert(1,'mW','W').value,.001);assert.equal(convert(1,'MW','W').value,1000000);assert.throws(()=>convert(1,'mw','W'),/ambiguous/);});
 
 test('duration rounds readable seconds without losing calculation precision',()=>{const r=calculate('100 GB at 3 Gbps');assert.equal(r.headline,'4 minutes, 26.7 seconds');near(r.value,800/3);assert.equal(duration(59.99),'1 minute');assert.equal(duration(86399.99),'1 day');assert.equal(duration(1.04),'1 second');});
+
+import {race} from '../web/explore.mjs';
+test('decimal transfer deadlines include overhead and cap progress at completion',()=>{
+ const r=race(1,10,50,20);
+ assert.ok(Math.abs(r.needed-26.66666667)<1e-6);
+ assert.equal(r.rows.at(-1).seconds,800);
+ assert.equal(r.rows.at(-1).share,.75);
+ assert.equal(r.rows.at(-2).share,1);
+ assert.throws(()=>race(1,0,100,20));
+});

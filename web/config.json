@@ -2,14 +2,99 @@
   "api_base": "https://coolcode-visitor-api.jeffdyer.workers.dev",
   "wolfram_path": "/api/measurebench/answer",
   "examples": [
-    {"label":"Back up 1 TB","query":"1 TB at 100 Mbps"},
-    {"label":"3 Gbps fibre","query":"100 GB at 3 Gbps"},
-    {"label":"Storage labels","query":"1 TB to GiB"},
-    {"label":"Heater energy","query":"1500 W for 8 hours at 0.15 CAD/kWh"},
-    {"label":"Canadian road trip","query":"250 miles to km"},
-    {"label":"Balcony area","query":"120 square feet to m2"},
-    {"label":"Unusual units","query":"100 smoots to m"},
-    {"label":"Recipe volume","query":"2 US cups to mL"},
-    {"label":"Temperature","query":"72 F to C"}
-  ]
+    {
+      "label": "Back up 1 TB",
+      "query": "1 TB at 100 Mbps"
+    },
+    {
+      "label": "3 Gbps fibre",
+      "query": "100 GB at 3 Gbps"
+    },
+    {
+      "label": "Storage labels",
+      "query": "1 TB to GiB"
+    },
+    {
+      "label": "Heater energy",
+      "query": "1500 W for 8 hours at 0.15 CAD/kWh"
+    },
+    {
+      "label": "Canadian road trip",
+      "query": "250 miles to km"
+    },
+    {
+      "label": "Balcony area",
+      "query": "120 square feet to m2"
+    },
+    {
+      "label": "Unusual units",
+      "query": "100 smoots to m"
+    },
+    {
+      "label": "Recipe volume",
+      "query": "2 US cups to mL"
+    },
+    {
+      "label": "Temperature",
+      "query": "72 F to C"
+    }
+  ],
+  "questions": {
+    "Space and time": [
+      [
+        "Sunlight to Earth",
+        "light travel time for 1 astronomical unit in minutes"
+      ],
+      [
+        "A message to the Moon",
+        "round trip light travel time for 384400 km one way in seconds"
+      ],
+      [
+        "A year at high speed",
+        "1 year / sqrt(1 - 0.9^2) in days"
+      ]
+    ],
+    "Everyday engineering": [
+      [
+        "Wi-Fi wavelength",
+        "speed of light / 2.4 GHz in cm"
+      ],
+      [
+        "Energy in a battery",
+        "5000 mAh * 3.7 V in watt hours"
+      ],
+      [
+        "A long download",
+        "100 gigabytes / (53.2 kilobits per second) in days"
+      ]
+    ],
+    "Maths to play with": [
+      [
+        "How many card orders?",
+        "52 factorial"
+      ],
+      [
+        "Two matching birthdays",
+        "1 - (365! / (342! * 365^23)) as a percentage"
+      ],
+      [
+        "Doubling 42 times",
+        "0.1 mm * 2^42 in km"
+      ]
+    ],
+    "Canada and Earth": [
+      [
+        "Halifax to Vancouver",
+        "great circle distance Halifax Nova Scotia to Vancouver BC"
+      ],
+      [
+        "An acre of rain",
+        "1 mm * 1 acre in litres"
+      ],
+      [
+        "A hockey rink in acres",
+        "200 feet * 85 feet in acres"
+      ]
+    ]
+  }
 }

@@ -1,0 +1,126 @@
+// Decimal gigabytes and megabits per second, including the chosen efficiency.
+export function race(gb, minutes, efficiency, speed) {
+  if (
+    ![gb, minutes, efficiency, speed].every(
+      (x) => Number.isFinite(x) && x > 0,
+    ) ||
+    efficiency > 100
+  )
+    throw Error("Use positive numbers and an efficiency up to 100%.");
+  const work = (gb * 8000) / (efficiency / 100);
+  const needed = work / (minutes * 60);
+  const rows = [
+    ["Dial-up · 53.2 kbps", 0.0532],
+    ["20 Mbps", 20],
+    ["100 Mbps", 100],
+    ["Gigabit", 1000],
+    ["3 Gbps fibre", 3000],
+    ["Your speed", speed],
+  ].map(([label, rate]) => ({
+    label,
+    rate,
+    seconds: work / rate,
+    share: Math.min(1, rate / needed),
+  }));
+  if (!Number.isFinite(needed) || rows.some((r) => !Number.isFinite(r.seconds)))
+    throw Error("Choose a smaller example.");
+  return { needed, rows };
+}
+const fmt = (n) => n.toLocaleString("en-CA", { maximumSignificantDigits: 4 });
+export function time(s) {
+  const [n, u] =
+    s >= 86400
+      ? [s / 86400, "days"]
+      : s >= 3600
+        ? [s / 3600, "h"]
+        : s >= 60
+          ? [s / 60, "min"]
+          : [s, "s"];
+  return fmt(n) + " " + u;
+}
+export function mount(config) {
+  const $ = (id) => document.getElementById(id);
+  const input = $("external-query");
+  function edit(q) {
+    input.value = q;
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  }
+  function refresh() {
+    $("race-rows").replaceChildren();
+    try {
+      const [gb, min, eff, speed] = ["size", "minutes", "useful", "speed"].map(
+        (id) => $(id).valueAsNumber,
+      );
+      const { needed, rows } = race(gb, min, eff, speed);
+      $("minimum").textContent =
+        "To finish in " +
+        fmt(min) +
+        " min, aim for at least " +
+        fmt(needed) +
+        " Mbps at " +
+        fmt(eff) +
+        "% efficiency (rounded).";
+      for (const r of rows) {
+        const row = document.createElement("div"),
+          title = document.createElement("b"),
+          bar = document.createElement("progress"),
+          value = document.createElement("span");
+        title.textContent = r.label;
+        bar.value = r.share;
+        bar.max = 1;
+        bar.setAttribute("aria-label", r.label + " transferred by deadline");
+        value.textContent =
+          time(r.seconds) +
+          " · " +
+          (r.share === 1 ? "finished" : fmt(100 * r.share) + "% by deadline");
+        row.append(title, bar, value);
+        $("race-rows").append(row);
+      }
+      $("check-race").disabled = false;
+      $("check-race").onclick = () =>
+        edit(
+          "(" +
+            gb +
+            " gigabytes * 8 bits/byte) / (" +
+            min +
+            " minutes * " +
+            eff +
+            "/100) in megabits per second",
+        );
+    } catch (e) {
+      $("minimum").textContent = e.message;
+      $("check-race").disabled = true;
+    }
+  }
+  $("race").addEventListener("input", refresh);
+  refresh();
+  for (const [topic, options] of Object.entries(config.questions || {})) {
+    const group = document.createElement("div"),
+      h = document.createElement("h3");
+    h.textContent = topic;
+    group.append(h);
+    for (const [label, q] of options) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "secondary";
+      b.textContent = label;
+      b.onclick = () => edit(q);
+      group.append(b);
+    }
+    $("prompts").append(group);
+  }
+  $("use-local").onclick = () => edit($("query").value);
+  const pin = $("pin-result"),
+    saved = $("saved-answer");
+  pin.onclick = () => {
+    if (!$("remote-answer").textContent) return;
+    saved.textContent = input.value + " → " + $("remote-answer").textContent;
+    saved.hidden = false;
+    $("clear-pin").hidden = false;
+  };
+  $("clear-pin").onclick = () => {
+    saved.textContent = "";
+    saved.hidden = $("clear-pin").hidden = true;
+  };
+}
