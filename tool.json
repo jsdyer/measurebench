@@ -21,6 +21,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Local unit definitions and calculations; optional Wolfram Alpha short answers through a quota-limited proxy."
+    "detail": "Calculate locally or request a live Wolfram|Alpha answer. Each external answer links to its calculation and stays off the server cache."
   }
 }

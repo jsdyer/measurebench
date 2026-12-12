@@ -4,12 +4,29 @@ const $ = (id) => document.getElementById(id);
 let config = {},
   lastResult = "",
   remoteRequest = null;
+function clearAnswer() {
+  $("remote-answer").replaceChildren();
+  $("remote-credit").replaceChildren();
+  $("remote-credit").hidden = true;
+  $("pin-result").disabled = true;
+}
+function showCredit(question) {
+  const link = document.createElement("a");
+  const target = new URL("https://www.wolframalpha.com/input");
+  target.searchParams.set("i", question.replace(/\s+/g, " "));
+  link.href = target.href;
+  link.textContent = "View this result on Wolfram|Alpha";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  $("remote-credit").replaceChildren(link);
+  $("remote-credit").hidden = false;
+}
 function render() {
   sync();
   const box = $("result");
   box.replaceChildren();
   box.classList.remove("error");
-  $("remote-answer").textContent = "";
+  clearAnswer();
   $("remote-status").textContent = "";
   remoteRequest?.abort();
   try {
@@ -51,7 +68,7 @@ function sync() {
 $("external-query").addEventListener("input", () => {
   $("pin-result").disabled = true;
   remoteRequest?.abort();
-  $("remote-answer").textContent = "";
+  clearAnswer();
   $("remote-status").textContent = "";
 });
 $("copy").addEventListener("click", async () => {
@@ -75,7 +92,7 @@ $("wolfram").addEventListener("click", async () => {
   const request = new AbortController();
   remoteRequest = request;
   $("wolfram").disabled = true;
-  $("remote-answer").textContent = "";
+  clearAnswer();
   $("remote-status").textContent = "Asking Wolfram through the CoolCode proxy…";
   const timeout = setTimeout(() => request.abort(), 20000);
   try {
@@ -85,6 +102,7 @@ $("wolfram").addEventListener("click", async () => {
       );
     const response = await fetch(config.api_base + config.wolfram_path, {
       method: "POST",
+      cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),
       signal: request.signal,
@@ -103,12 +121,14 @@ $("wolfram").addEventListener("click", async () => {
       );
     if (remoteRequest !== request || $("external-query").value.trim() !== query)
       return;
+    if (body.cached === true) throw new Error("A live answer is unavailable. Try again later.");
     $("remote-answer").textContent = body.answer;
+    showCredit(query);
     $("pin-result").disabled = false;
     $("remote-status").textContent =
-      `Wolfram Alpha · ${body.cached ? "cached answer" : "external answer"} · Check units and assumptions before using it.`;
+      "Live answer from Wolfram|Alpha. Check the units and assumptions.";
   } catch (e) {
-    if (remoteRequest === request)
+    if (remoteRequest === request && $("external-query").value.trim() === query)
       $("remote-status").textContent =
         e.name === "AbortError"
           ? "The request was cancelled or timed out. Local calculations still work."
@@ -182,3 +202,11 @@ try {
 render();
 
 mount(config);
+window.addEventListener("pagehide", () => {
+  remoteRequest?.abort();
+  remoteRequest = null;
+  $("wolfram").disabled = false;
+  clearAnswer();
+  $("clear-pin").click();
+  $("remote-status").textContent = "";
+});

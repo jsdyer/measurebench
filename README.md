@@ -3,7 +3,7 @@
 [Use Measure Bench](https://coolcode.ca/measurebench/) for transfer-time estimates, storage quantities, energy use and compatible unit conversions. The normal calculator runs entirely in the browser and works without any API key.
 
 <!-- coolcode:guide -->
-Race a download against a deadline. Choose one of twelve editable questions and keep a Wolfram answer beside your next result. Try `100 GB at 100 Mbps`: the ideal transfer takes 2 hours, 13 minutes and 20 seconds. Lower the useful-throughput percentage to model overhead. GB and GiB differ; B means bytes and b means bits. Energy estimates include only the energy charge, not fixed fees or taxes.
+Race a download against a deadline. Choose one of twelve editable questions and compare two live answers. Each answer links to its calculation on Wolfram|Alpha. Try `100 GB at 100 Mbps`: the ideal transfer takes 2 hours, 13 minutes and 20 seconds. Lower the useful-throughput percentage to model overhead. GB and GiB differ; B means bytes and b means bits. Energy estimates include only the energy charge, not fixed fees or taxes.
 <!-- /coolcode:guide -->
 
 ## What it understands
@@ -17,13 +17,13 @@ This is a deliberately explicit grammar, not an AI interpreter. It never evaluat
 
 ## Optional Wolfram answers
 
-Click **Ask Wolfram** to send only the current question to the shared CoolCode Worker at `POST /api/measurebench/answer`. This never happens automatically after a local-parser failure. The proxy uses `WOLFRAM_APP_ID` as a **Cloudflare Secret**, caches answers and enforces shared limits of 50 uncached attempts per day and 1,000 per calendar month in the existing D1 binding. Failed upstream attempts count; valid cached answers remain available at the cap. No key belongs in this repository, GitHub Pages files or frontend configuration. A quota/connection/configuration error leaves local calculations usable. The app labels external and cached answers separately.
+Click **Ask Wolfram** to send only the current question to the shared CoolCode Worker at `POST /api/measurebench/answer`. This never happens automatically after a local-parser failure. The proxy uses the existing Cloudflare secret `WOLFRAM_APP_ID`. It enforces 50 attempts per UTC day and 1,000 per calendar month in D1. Repeated and unsuccessful attempts count. It bypasses caches and stores no question, query hash or answer. Each live result includes a direct result link, including the comparison on this page. The local calculator remains available at the limit. Never put the key in this repository or browser code.
 
 The Worker is maintained centrally; the public endpoint is in `web/config.json`. Query limit: 300 characters. The interface cancels obsolete requests and prevents an older answer from appearing under a changed question. Do not include private information in external queries.
 
 ## Privacy
 
-Local inputs stay in tab memory, with no localStorage, history or query-string persistence. The optional external button sends the query to CoolCode and Wolfram; the proxy may cache it according to its published configuration. CoolCode's standard page-open counter receives the tool ID, not calculator text. Copy uses the browser clipboard on request.
+Local inputs stay in tab memory, with no localStorage, history or query-string persistence. The optional external button sends the query to CoolCode and Wolfram. Opening a result link passes the question directly to the Wolfram website. CoolCode's standard page-open counter receives the tool ID, not calculator text. Copy uses the browser clipboard on request.
 
 ## Expand or customize
 
@@ -51,4 +51,4 @@ This calculator provides practical estimates. It does not model changing network
 
 ## Try a deadline or compare two Wolfram answers
 
-The transfer race runs locally. It compares decimal file sizes, useful throughput and a deadline from dial-up to fibre. Preparing a check only fills the editable Wolfram question. The 12 starting questions in web/config.json cover space, engineering, maths and everyday measurements. Change a number and choose Ask Wolfram to send it. Keep one answer in page memory for comparison. The existing server-side Wolfram credential, shared quotas and seven-day cache apply. Never enter private information.
+The transfer race runs locally. It compares decimal file sizes, useful throughput and a deadline from dial-up to fibre. Preparing a check only fills the editable Wolfram question. The 12 starting questions in web/config.json cover space, engineering, maths and everyday measurements. Change a number and choose Ask Wolfram to send it. Keep one answer in page memory for comparison. Each request uses the shared quota. The on-screen comparison clears when you leave the page. Never enter private information.

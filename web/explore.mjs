@@ -115,7 +115,10 @@ export function mount(config) {
     saved = $("saved-answer");
   pin.onclick = () => {
     if (!$("remote-answer").textContent) return;
-    saved.textContent = input.value + " → " + $("remote-answer").textContent;
+    const link = $("remote-credit").querySelector("a");
+    if (!link) return;
+    saved.replaceChildren(input.value + " → " + $("remote-answer").textContent,
+      document.createElement("br"), link.cloneNode(true));
     saved.hidden = false;
     $("clear-pin").hidden = false;
   };

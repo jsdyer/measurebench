@@ -41,11 +41,14 @@ def main():
                 page.locator("#query").fill('<img src=x onerror="alert(1)">')
                 page.get_by_role("button", name="Calculate locally").click()
                 assert page.locator("img").count() == 0
-                page.route("**/api/measurebench/answer", lambda route: route.fulfill(status=200, content_type="application/json", body='{"answer":"A safe test answer","source":"Wolfram Alpha","cached":true}'))
+                page.route("**/api/measurebench/answer", lambda route: route.fulfill(status=200, content_type="application/json", body='{"answer":"A safe test answer","source":"Wolfram Alpha","cached":false}'))
                 page.locator("#query").fill("a complicated question")
                 page.get_by_role("button", name="Ask Wolfram").click()
                 page.wait_for_function("document.getElementById('remote-answer').textContent === 'A safe test answer'")
-                assert "cached answer" in page.locator("#remote-status").inner_text()
+                assert "Live answer" in page.locator("#remote-status").inner_text()
+                href = page.locator("#remote-credit a").get_attribute("href")
+                assert href == "https://www.wolframalpha.com/input?i=a+complicated+question"
+                assert "noreferrer" in page.locator("#remote-credit a").get_attribute("rel")
                 page.click('#pin-result')
                 page.get_by_role("button", name="Heater energy", exact=True).click()
                 assert "12 kWh" in page.locator("#result").inner_text()
@@ -54,6 +57,16 @@ def main():
                 assert '2.4 GHz' in page.input_value('#external-query')
                 assert page.inner_text('#remote-answer') == ''
                 assert 'A safe test answer' in page.inner_text('#saved-answer')
+                assert page.locator('#remote-credit').is_hidden()
+                assert page.locator('#saved-answer a').get_attribute('href') == href
+                page.click('#clear-pin')
+                assert page.locator('#saved-answer a').count() == 0
+                page.fill('#external-query', '1+2 & 2#3')
+                page.click('#wolfram')
+                page.locator('#remote-credit a').wait_for()
+                assert page.locator('#remote-credit a').get_attribute('href').endswith('?i=1%2B2+%26+2%233')
+                page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+                assert page.inner_text('#remote-answer') == ''
                 page.fill('#minutes','0')
                 assert page.is_disabled('#check-race')
                 page.fill('#minutes','5')
