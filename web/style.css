@@ -15,3 +15,9 @@ h1 { overflow-wrap: anywhere; }
 #explore button,.lab button{margin:.35rem .4rem .35rem 0;white-space:normal}
 #explore [hidden]{display:none}
 @media(max-width:620px){#race-rows>div{grid-template-columns:1fr;gap:.25rem}}
+
+#race { scroll-margin-top: .75rem }
+#speed-note { color:#205262 }
+#finish:not(:empty) { padding: .85rem 1rem; color: #fff; background: var(--dark); border-left: .38rem solid #63d1be; font-size: 1.14rem; border-radius:.42rem; font-weight:650 }
+#race-rows .your-rate { background:#e6f4f6; padding-inline:.65rem; border-radius:.42rem }
+#race-rows .your-rate progress { accent-color:var(--dark) }

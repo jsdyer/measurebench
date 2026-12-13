@@ -1,3 +1,4 @@
+import {speedLink} from './speed-link.mjs';
 import { mount } from "./explore.mjs";
 import { calculate, UNITS } from "./model.mjs";
 const $ = (id) => document.getElementById(id);
@@ -199,8 +200,18 @@ try {
   $("remote-status").textContent =
     "Example settings could not load. The local calculator still works.";
 }
-render();
-
+function acceptCalculation() {
+  const link = speedLink(location.hash);
+  if (!link || link.invalid) return false;
+  $('query').value = '1 GB at ' + link.mbps + ' Mbps';
+  $('efficiency').value = 100;
+  render();
+  // The imported calculation is local. Keep it out of the optional service's field.
+  $('external-query').value = '';
+  return true;
+}
+if (!acceptCalculation()) render();
+window.addEventListener('hashchange', acceptCalculation);
 mount(config);
 window.addEventListener("pagehide", () => {
   remoteRequest?.abort();

@@ -76,6 +76,29 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/#download-mbps=100')
+                page.wait_for_function("location.hash === '#race'")
+                assert '1 minute, 20 seconds' in page.inner_text('#finish')
+                assert '20 seconds late' in page.inner_text('#finish')
+                assert page.input_value('#speed') == '100'
+                assert page.input_value('#useful') == '100'
+                assert page.input_value('#query') == '1 GB at 100 Mbps'
+                assert page.input_value('#external-query') == ''
+                assert page.get_attribute('#slow-link', 'href').endswith('/slowweb/#download-mbps=100')
+                page.fill('#minutes', '2')
+                assert '40 seconds early' in page.inner_text('#finish')
+                page.fill('#useful', '50')
+                assert '40 seconds late' in page.inner_text('#finish')
+                page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/#upload-mbps=27.25')
+                page.wait_for_function("location.hash === '#race'")
+                assert 'upload' in page.inner_text('#finish')
+                assert page.input_value('#speed') == '27.25'
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/#upload-mbps=-1')
+                page.wait_for_function("location.hash === '#race'")
+                assert 'invalid' in page.inner_text('#speed-note')
+                assert not page.inner_text('#finish')
+                assert page.is_disabled('#check-race')
                 assert not errors, errors
                 # Exercise the direct search landing page in a fresh browser context.
                 case_page = browser.new_page(viewport={'width': 390, 'height': 844})

@@ -3,8 +3,14 @@
 [Use Measure Bench](https://coolcode.ca/measurebench/) for transfer-time estimates, storage quantities, energy use and compatible unit conversions. The normal calculator runs entirely in the browser and works without any API key.
 
 <!-- coolcode:guide -->
-Race a download against a deadline. Choose one of twelve editable questions and compare two live answers. Each answer links to its calculation on Wolfram|Alpha. Try `100 GB at 100 Mbps`: the ideal transfer takes 2 hours, 13 minutes and 20 seconds. Lower the useful-throughput percentage to model overhead. GB and GiB differ; B means bytes and b means bits. Energy estimates include only the energy charge, not fixed fees or taxes.
+Bring a speed from Last-Mile Percentile and race a file against a deadline. At 100 Mbps, a 1 GB file takes 80 seconds and misses a one-minute deadline by 20 seconds. Change the useful speed to model a slowdown. Compare two live answers with links to Wolfram|Alpha. B means bytes and b means bits.
 <!-- /coolcode:guide -->
+
+## Try your speed
+
+[Simulate a 100 Mbps download](https://coolcode.ca/measurebench/#download-mbps=100) or [test a connection](https://coolcode.ca/lastmilepercentile/). The race and local calculator start with 1 decimal GB at the imported rate. Each then has its own controls. The race starts at 100% useful throughput because the visitor supplied a speed, which may already account for overhead. The time difference uses file size in megabits divided by the effective Mbps, less the available seconds. Actual conditions can vary.
+
+Last-Mile passes a single field in a URL fragment, such as `#upload-mbps=20`. The browser replaces the fragment with `#race`. Rates from 0.0001 to 100,000 Mbps with up to six decimal places can be handed to Slow Web. Copied links can reveal the rate to recipients. No measurement, download or third-party request starts from a speed link.
 
 ## What it understands
 

@@ -1,3 +1,6 @@
+import {speedLink} from './speed-link.mjs';
+import {duration} from './model.mjs';
+
 // Decimal gigabytes and megabits per second, including the chosen efficiency.
 export function race(gb, minutes, efficiency, speed) {
   if (
@@ -46,13 +49,28 @@ export function mount(config) {
     input.dispatchEvent(new Event("input"));
     input.focus();
   }
+  let imported;
   function refresh() {
+    $('finish').textContent = '';
+    $('slow-link').href = '/slowweb/';
+    $('slow-link').textContent = 'Explore the dial-up era';
     $("race-rows").replaceChildren();
     try {
       const [gb, min, eff, speed] = ["size", "minutes", "useful", "speed"].map(
         (id) => $(id).valueAsNumber,
       );
       const { needed, rows } = race(gb, min, eff, speed);
+      const mine = rows.at(-1);
+      const delta = mine.seconds - min * 60;
+      const gap = Math.abs(delta) < 1e-8 ? 'right on time'
+        : duration(Math.abs(delta)) + (delta > 0 ? ' late' : ' early');
+      const direction = imported?.direction;
+      const label = direction ? 'Your ' + direction : 'Your transfer';
+      $('finish').textContent = label + ' takes ' + duration(mine.seconds) + ' · ' + gap + '.';
+      if (direction && speed >= .0001 && speed <= 100000) {
+        $('slow-link').href += '#' + direction + '-mbps=' + Number(speed.toFixed(6));
+        $('slow-link').textContent = 'Try this rate in Slow Web';
+      }
       $("minimum").textContent =
         "To finish in " +
         fmt(min) +
@@ -66,7 +84,8 @@ export function mount(config) {
           title = document.createElement("b"),
           bar = document.createElement("progress"),
           value = document.createElement("span");
-        title.textContent = r.label;
+        if (r === mine) row.className = 'your-rate';
+        title.textContent = r === mine ? 'Your speed · ' + fmt(speed) + ' Mbps' : r.label;
         bar.value = r.share;
         bar.max = 1;
         bar.setAttribute("aria-label", r.label + " transferred by deadline");
@@ -94,7 +113,31 @@ export function mount(config) {
     }
   }
   $("race").addEventListener("input", refresh);
+  function acceptSpeed() {
+    const link = speedLink(location.hash);
+    if (!link) return;
+    history.replaceState(history.state, '', '#race');
+    imported = link;
+    const note = $('speed-note');
+    note.hidden = false;
+    if (link.invalid) {
+      $('speed').value = '';
+      note.textContent = 'The speed link was invalid. Enter your rate in Mbps below.';
+    } else {
+      $('speed').value = link.mbps;
+      $('size').value = 1;
+      $('minutes').value = 1;
+      $('useful').value = 100;
+      note.textContent = 'Starting ' + link.direction + ' rate · ' + link.mbps +
+        ' Mbps. Keep 100% to use the original speed or lower it to model a slowdown.';
+    }
+    refresh();
+    $('race').focus({preventScroll:true});
+    $('race').scrollIntoView({block:'start'});
+  }
   refresh();
+  acceptSpeed();
+  window.addEventListener('hashchange', acceptSpeed);
   for (const [topic, options] of Object.entries(config.questions || {})) {
     const group = document.createElement("div"),
       h = document.createElement("h3");
