@@ -85,6 +85,18 @@ def main():
                 assert page.input_value('#query') == '1 GB at 100 Mbps'
                 assert page.input_value('#external-query') == ''
                 assert page.get_attribute('#slow-link', 'href').endswith('/slowweb/#download-mbps=100')
+                assert '133.333 Mbps' in page.inner_text('#minimum')
+                page.click('#limit-mode')
+                assert '750 MB' in page.inner_text('#finish') and 'MiB' in page.inner_text('#finish')
+                assert page.locator('#size').is_hidden()
+                page.fill('#useful', '0')
+                assert not page.inner_text('#finish') and page.is_disabled('#check-race')
+                page.fill('#useful', '80')
+                assert '600 MB' in page.inner_text('#finish')
+                assert '80 Mbps useful' in page.inner_text('#minimum')
+                page.click('#limit-mode')
+                assert page.input_value('#size') == '1'
+                page.fill('#useful', '100')
                 page.fill('#minutes', '2')
                 assert '40 seconds early' in page.inner_text('#finish')
                 page.fill('#useful', '50')

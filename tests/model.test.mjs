@@ -25,3 +25,13 @@ test('decimal transfer deadlines include overhead and cap progress at completion
  assert.equal(r.rows.at(-2).share,1);
  assert.throws(()=>race(1,0,100,20));
 });
+
+import {capacity} from '../web/explore.mjs';
+test('deadline limit in MB uses line speed once and remains reversible', () => {
+  assert.deepEqual(capacity(1,100,100), {mb:750,useful:100});
+  assert.deepEqual(capacity(1,80,100), {mb:600,useful:80});
+  near(race(1,1,100,100).needed, 8000 / 60);
+  near(race(capacity(2,75,125).mb/1000,2,75,125).needed,125);
+  for (const bad of [[0,100,100],[1,0,100],[1,101,100],[1,90,0],[1,90,NaN],[1e300,100,1e200]])
+    assert.throws(() => capacity(...bad));
+});

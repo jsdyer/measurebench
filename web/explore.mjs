@@ -2,6 +2,15 @@ import {speedLink} from './speed-link.mjs';
 import {duration} from './model.mjs';
 
 // Decimal gigabytes and megabits per second, including the chosen efficiency.
+export function capacity(minutes, efficiency, speed) {
+  const useful = speed * (efficiency / 100);
+  const mb = useful * (minutes * 60) / 8;
+  if (![minutes, efficiency, speed, useful, mb].every(n => Number.isFinite(n) && n > 0)
+      || efficiency > 100) {
+    throw Error('Use a positive speed and time, and an efficiency above 0% up to 100%.');
+  }
+  return { useful, mb };
+}
 export function race(gb, minutes, efficiency, speed) {
   if (
     ![gb, minutes, efficiency, speed].every(
@@ -25,7 +34,7 @@ export function race(gb, minutes, efficiency, speed) {
     seconds: work / rate,
     share: Math.min(1, rate / needed),
   }));
-  if (!Number.isFinite(needed) || rows.some((r) => !Number.isFinite(r.seconds)))
+  if (!(needed > 0) || !Number.isFinite(needed) || rows.some((r) => !Number.isFinite(r.seconds) || r.seconds <= 0 || r.seconds > 1e30))
     throw Error("Choose a smaller example.");
   return { needed, rows };
 }
@@ -50,15 +59,29 @@ export function mount(config) {
     input.focus();
   }
   let imported;
+  let limitMode = false;
+  const accurate = n => n.toLocaleString('en-CA', {maximumSignificantDigits: 6});
+  function setMode(limit) {
+    limitMode = limit;
+    $('limit-mode').textContent = limit ? 'Return to my file size' : 'Find the largest file that fits';
+    $('limit-mode').setAttribute('aria-pressed', String(limit));
+    $('size-label').hidden = limit;
+  }
+  $('limit-mode').onclick = () => {
+    setMode(!limitMode);
+    refresh();
+  };
   function refresh() {
     $('finish').textContent = '';
     $('slow-link').href = '/slowweb/';
     $('slow-link').textContent = 'Explore the dial-up era';
     $("race-rows").replaceChildren();
     try {
-      const [gb, min, eff, speed] = ["size", "minutes", "useful", "speed"].map(
+      const [min, eff, speed] = ["minutes", "useful", "speed"].map(
         (id) => $(id).valueAsNumber,
       );
+      const { mb, useful } = capacity(min, eff, speed);
+      const gb = limitMode ? mb / 1000 : $('size').valueAsNumber;
       const { needed, rows } = race(gb, min, eff, speed);
       const mine = rows.at(-1);
       const delta = mine.seconds - min * 60;
@@ -66,19 +89,18 @@ export function mount(config) {
         : duration(Math.abs(delta)) + (delta > 0 ? ' late' : ' early');
       const direction = imported?.direction;
       const label = direction ? 'Your ' + direction : 'Your transfer';
-      $('finish').textContent = label + ' takes ' + duration(mine.seconds) + ' · ' + gap + '.';
+      $('finish').textContent = limitMode
+        ? 'Largest file in ' + accurate(min) + ' min ≈ ' + accurate(mb) + ' MB (' + accurate(mb / 1.048576) + ' MiB).'
+        : label + ' takes ' + duration(mine.seconds) + ' · ' + gap + '.';
       if (direction && speed >= .0001 && speed <= 100000) {
         $('slow-link').href += '#' + direction + '-mbps=' + Number(speed.toFixed(6));
         $('slow-link').textContent = 'Try this rate in Slow Web';
       }
-      $("minimum").textContent =
-        "To finish in " +
-        fmt(min) +
-        " min, aim for at least " +
-        fmt(needed) +
-        " Mbps at " +
-        fmt(eff) +
-        "% efficiency (rounded).";
+      const throughput = accurate(speed) + ' Mbps line × ' + accurate(eff) + '% efficiency = '
+        + accurate(useful) + ' Mbps useful throughput.';
+      $('minimum').textContent = limitMode
+        ? throughput + ' Multiply by ' + accurate(min * 60) + ' seconds and divide by 8 for decimal MB. The bars compare this file size.'
+        : 'Minimum line speed ≈ ' + accurate(needed) + ' Mbps. ' + throughput;
       for (const r of rows) {
         const row = document.createElement("div"),
           title = document.createElement("b"),
@@ -98,8 +120,9 @@ export function mount(config) {
       }
       $("check-race").disabled = false;
       $("check-race").onclick = () =>
-        edit(
-          "(" +
+        edit(limitMode
+          ? speed + " megabits per second * " + min + " minutes * " + eff + "/100 in megabytes"
+          : "(" +
             gb +
             " gigabytes * 8 bits/byte) / (" +
             min +
@@ -118,6 +141,7 @@ export function mount(config) {
     if (!link) return;
     history.replaceState(history.state, '', '#race');
     imported = link;
+    setMode(false);
     const note = $('speed-note');
     note.hidden = false;
     if (link.invalid) {

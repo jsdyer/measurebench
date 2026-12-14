@@ -21,3 +21,6 @@ h1 { overflow-wrap: anywhere; }
 #finish:not(:empty) { padding: .85rem 1rem; color: #fff; background: var(--dark); border-left: .38rem solid #63d1be; font-size: 1.14rem; border-radius:.42rem; font-weight:650 }
 #race-rows .your-rate { background:#e6f4f6; padding-inline:.65rem; border-radius:.42rem }
 #race-rows .your-rate progress { accent-color:var(--dark) }
+
+#size-label[hidden]{display:none}
+#race .fields{margin-top:1rem}
