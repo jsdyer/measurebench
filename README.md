@@ -6,6 +6,11 @@
 Bring a speed from Last-Mile Percentile and race a file against a deadline. At 100 Mbps, a 1 GB file takes 80 seconds and misses a one-minute deadline by 20 seconds. The minimum line speed is about 133.33 Mbps at 100% efficiency. Choose “Find the largest file that fits” for the inverse calculation. At 100 Mbps the limit is 750 MB in one minute. Lower the efficiency to model a slowdown. Compare two live answers with links to Wolfram|Alpha. B means bytes and b means bits.
 <!-- /coolcode:guide -->
 
+Choose **Convert units** to build a local calculation. Select a category,
+enter an amount and choose the two units. **Swap units** reverses the
+direction while keeping the amount. **Convert** fills the calculator
+and shows the working. The optional external lookup remains a separate action.
+
 ## Try your speed
 
 [Simulate a 100 Mbps download](https://coolcode.ca/measurebench/#download-mbps=100) or [test a connection](https://coolcode.ca/lastmilepercentile/). The race and local calculator start with 1 decimal GB at the imported rate. Each then has its own controls. The race starts at 100% useful throughput because the visitor supplied a speed, which may already account for overhead. The time difference uses file size in megabits divided by the effective Mbps, less the available seconds. Actual conditions can vary.

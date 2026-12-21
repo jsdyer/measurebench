@@ -173,6 +173,37 @@ groups.set("data rates", [
   "and other storage units per second",
 ]);
 groups.set("temperature", ["C", "F", "K"]);
+// Offer the same dimension and unit names as the free-text calculator.
+const dimensions = $("dimension");
+const from = $("from-unit"), to = $("to-unit");
+for (const key of groups.keys()) dimensions.add(new Option(key[0].toUpperCase() + key.slice(1), key));
+
+function setUnits() {
+  const names = groups.get(dimensions.value).filter(name => !name.startsWith("and "));
+  for (const menu of [from, to])
+    menu.replaceChildren(...names.map(unit => new Option(unit, unit)));
+  to.selectedIndex = 1;
+  if (dimensions.value === "storage") {
+    from.value = "TB";
+    to.value = "GiB";
+  }
+}
+dimensions.value = "storage";
+setUnits();
+dimensions.onchange = setUnits;
+$("reverse").onclick = () => { [from.value, to.value] = [to.value, from.value]; };
+$("open-picker").onclick = () => {
+  $("units-panel").open = true;
+  $("amount").focus({ preventScroll: true });
+};
+if (location.hash === "#units-panel") $("units-panel").open = true;
+$("unit-picker").onsubmit = event => {
+  event.preventDefault();
+  $("query").value = $("amount").value + " " + from.value + " to " + to.value;
+  render();
+  if (matchMedia("(max-width: 880px)").matches)
+    $("result").scrollIntoView({ block: "nearest" });
+};
 for (const [name, units] of groups) {
   const p = document.createElement("p");
   const b = document.createElement("strong");
