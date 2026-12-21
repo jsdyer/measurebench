@@ -43,6 +43,7 @@ export function calculate(query,options={}){
  if(m){try{const a=parseQuantity(m[1]),b=parseQuantity(m[2]);if(storageUnit(a.unit))return transfer(a,b,options.efficiency??100);}catch(e){if(/^(?:transfer|download|upload)\b/i.test(q))throw e;}}
  m=q.match(new RegExp(`^(.+?)\\s+for\\s+(.+?)(?:\\s+at\\s+(${numberPattern})\\s*(CAD|USD|EUR|GBP)?\\s*\\/\\s*kWh)?$`,'i'));
  if(m)return energy(m[1],m[2],m[3]===undefined?null:Number(m[3]),(m[4]||'CAD').toUpperCase());
- m=q.match(/^(.+?)\s+(?:to|in)\s+(.+)$/i);if(m){const a=parseQuantity(m[1]);return convert(a.value,a.unit,m[2].trim());}
+ // Split at the last separator so that “12 in to cm” and “12 in in cm” both keep the inch symbol.
+ m=q.match(/^(.+)\s+(?:to|in)\s+(.+)$/i);if(m){const a=parseQuantity(m[1]);return convert(a.value,a.unit,m[2].trim());}
  throw new Error('Try “100 GB at 100 Mbps”, “500 W for 8 hours at 0.15 CAD/kWh”, or “12 miles to km”. This local parser accepts these formats; it does not execute expressions.');
 }

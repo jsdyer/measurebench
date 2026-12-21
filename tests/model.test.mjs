@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {calculate,convert,transfer,energy,duration}from '../web/model.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {UNITS,calculate,convert,transfer,energy,duration}from '../web/model.mjs';
 const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
 test('bits and bytes produce correct ideal transfer time',()=>{assert.equal(calculate('100 GB at 100 Mbps').value,8000);assert.equal(calculate('100 GB at 100 MB/s').value,1000);});
 test('IEC storage and efficiency are independent',()=>{near(transfer('1 GiB','1 Gbps',80).value,10.73741824);near(convert(1,'TB','GiB').value,931.3225746154785);});
@@ -34,4 +34,26 @@ test('deadline limit in MB uses line speed once and remains reversible', () => {
   near(race(capacity(2,75,125).mb/1000,2,75,125).needed,125);
   for (const bad of [[0,100,100],[1,0,100],[1,101,100],[1,90,0],[1,90,NaN],[1e300,100,1e200]])
     assert.throws(() => capacity(...bad));
+});
+
+test('inches can be the source or destination with either separator', () => {
+  near(calculate('12 in to cm').value, 30.48);
+  near(calculate('12 in in cm').value, 30.48);
+  near(calculate('30.48 cm in in').value, 12);
+  near(calculate('12 in in in').value, 12);
+});
+
+test('every unit-picker combination agrees with direct conversion', () => {
+  const groups = {
+    temperature: ['C', 'F', 'K'],
+    storage: ['b', 'B', 'kB', 'MB', 'GB', 'TB', 'PB', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'],
+    rates: ['Mbps', 'Gbps', 'MB/s', 'MiB/s']
+  };
+  for (const [unit, category] of UNITS) (groups[category] ??= []).push(unit);
+  for (const options of Object.values(groups)) {
+    for (const from of options) for (const to of options) {
+      const query = '1 ' + from + ' to ' + to;
+      assert.equal(calculate(query).value, convert(1, from, to).value, query);
+    }
+  }
 });
